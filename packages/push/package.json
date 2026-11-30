@@ -1,6 +1,6 @@
 {
   "name": "@ymjin/push",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Web Push and FCM delivery for kitforge services — fan-out with injected storage, dead-subscription cleanup, senders over web-push / firebase-admin (passed in, not bundled), browser subscription helpers, and Capacitor FCM registration.",
   "license": "MIT",
   "type": "module",
@@ -44,8 +44,12 @@
     "@capacitor-firebase/messaging": ">=5.0.0"
   },
   "peerDependenciesMeta": {
-    "@capacitor/core": { "optional": true },
-    "@capacitor-firebase/messaging": { "optional": true }
+    "@capacitor/core": {
+      "optional": true
+    },
+    "@capacitor-firebase/messaging": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "tsup": "^8.3.5",
