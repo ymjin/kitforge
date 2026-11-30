@@ -13,7 +13,7 @@ packages/
   gongbang    admin-console management API contract: agent guard/endpoints, lambda, client, contract test
   push        Web Push + FCM delivery (injected web-push/firebase-admin), browser subscribe, Capacitor FCM
   account     legal doc model/renderer, consent gate, withdrawal grace state machine, notice dismissal
-  tokens · ui · ui-native   FROZEN (ADR-0004): no new work, to be removed
+  (tokens · ui · ui-native were removed — ADR-0004; source at their last release tags)
   auth        social login (Google/Kakao/Naver/Apple/NaverWorks) + node/next/react/native/vercel adapters
   storage     object storage (GCS/S3/Naver/Supabase/local)
   maps        Google+Naver (web) / Google+Apple (native)
@@ -33,13 +33,11 @@ pnpm test        # vitest unit tests
 ## Conventions
 
 - **Build**: tsup, `external` all peers (react, next, react-native, expo-\*,
-  cloud SDKs). Never bundle peers. `sideEffects: false` (except ui's CSS).
+  cloud SDKs). Never bundle peers. `sideEffects: false`.
 - **No look** (ADR-0004). Don't add tokens, themes, default classes, styled
   components or screen patterns. A React/RN piece belongs here only if it has
   real behavior and takes all styling from the app (`className`/`classNames`/
   `style`, render props). If it needs a look to be useful, it stays in the app.
-- **Frozen packages**: `tokens`, `ui`, `ui-native` take no features or
-  refactors. Only a security fix, if ever needed.
 - **Secrets are never in the library** — consumers inject keys from their env.
 - **Web vs native**: share *data* (types, provider configs, profile mappers),
   separate *flow*. Avoid "same API, different data".

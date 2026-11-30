@@ -31,7 +31,8 @@ Not in kitforge: design tokens, styled components, screen patterns (confirm
 dialogs, empty states, admin layouts, tables, sheets, banners).
 
 `@ymjin/tokens`, `@ymjin/ui` and `@ymjin/ui-native` are **frozen**. They get no
-new features, are marked deprecated on npm and will be removed from this repo.
+new features, are marked deprecated on npm and are removed from this repo
+(removed 2026-11-30; source stays at their last release tags).
 Published versions stay installable, so apps pinned to them keep working. An
 app that wants to change those components copies the source into the app and
 owns it from then on.
