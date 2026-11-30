@@ -1,0 +1,57 @@
+{
+  "name": "@ymjin/push",
+  "version": "0.0.0",
+  "description": "Web Push and FCM delivery for kitforge services — fan-out with injected storage, dead-subscription cleanup, senders over web-push / firebase-admin (passed in, not bundled), browser subscription helpers, and Capacitor FCM registration.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js",
+      "require": "./dist/server/index.cjs"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js",
+      "require": "./dist/server/index.cjs"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js",
+      "require": "./dist/client/index.cjs"
+    },
+    "./capacitor": {
+      "types": "./dist/capacitor/index.d.ts",
+      "import": "./dist/capacitor/index.js",
+      "require": "./dist/capacitor/index.cjs"
+    }
+  },
+  "main": "./dist/server/index.cjs",
+  "module": "./dist/server/index.js",
+  "types": "./dist/server/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=5.0.0",
+    "@capacitor-firebase/messaging": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@capacitor/core": { "optional": true },
+    "@capacitor-firebase/messaging": { "optional": true }
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

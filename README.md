@@ -11,6 +11,7 @@ most have a React Native counterpart for Expo apps.
 |---------|-----------|:---:|:---:|
 | [`@ymjin/core`](packages/core) | Platform-neutral utils — KST date, number/won, rate limit (pluggable store), id | ✅ | ✅ |
 | [`@ymjin/gongbang`](packages/gongbang) | Admin-console management API contract — key-scoped guard, standard endpoints, Lambda adapter, client, contract test | ✅ | — |
+| [`@ymjin/push`](packages/push) | Web Push + FCM delivery with injected storage, browser subscription, Capacitor FCM | ✅ | ✅ `/capacitor` |
 | [`@ymjin/tokens`](packages/tokens) | Design tokens (color, spacing, border, typography, shadow) → TS, CSS vars, Tailwind preset | ✅ | ✅ (JS values + preset) |
 | [`@ymjin/ui`](packages/ui) | 31 accessible React components (React Aria + tokens) | ✅ | — |
 | [`@ymjin/ui-native`](packages/ui-native) | 13 React Native components (NativeWind + tokens) | — | ✅ |
@@ -23,6 +24,7 @@ most have a React Native counterpart for Expo apps.
 ```bash
 npm i @ymjin/core                                     # KST date · number · rate limit · id
 npm i @ymjin/gongbang                                 # admin-console management API
+npm i @ymjin/push                                     # Web Push · FCM
 npm i @ymjin/tokens                                   # design tokens
 npm i @ymjin/tokens @ymjin/ui                      # web components
 npm i @ymjin/tokens @ymjin/ui-native nativewind    # React Native components
