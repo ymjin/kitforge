@@ -10,8 +10,10 @@ apps). Each consumer needs only some of it (just tokens, or auth, or maps).
 
 ## Decision
 
-- A **pnpm + Turborepo monorepo** of independently published `@ymjin/*`
-  packages, each installable on its own.
+- A **pnpm monorepo** of independently published `@ymjin/*`
+  packages, each installable on its own. Tasks run with `pnpm -r` in
+  dependency order (Turborepo was used at first and later removed — it added
+  nothing `pnpm -r` didn't already do).
 - **Public npm** under the `@ymjin` scope (`publishConfig.access: public`).
 - **Changesets** for versioning + changelogs: each change adds a `.changeset/*.md`;
   `changeset version` bumps versions + writes per-package `CHANGELOG.md`;
