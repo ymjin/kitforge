@@ -8,6 +8,7 @@ Native). This file is the working guide; see `docs/decisions/` for the "why".
 ```
 packages/
   core        platform-neutral utils: KST date, number/won, rate limit, id (no Node/Intl)
+  gongbang    admin-console management API contract: agent guard/endpoints, lambda, client, contract test
   tokens      design tokens → TS, CSS vars, Tailwind preset (single source)
   ui          web components (React Aria + tokens)
   ui-native   RN components (NativeWind + tokens)
@@ -21,8 +22,9 @@ packages/
 
 ```bash
 pnpm install
-pnpm typecheck   # all packages (tsc -p per package)
-pnpm build       # tsup → ESM + CJS + .d.ts
+pnpm build       # tsup → ESM + CJS + .d.ts (dependency order)
+pnpm typecheck   # all packages (tsc -p per package) — run after build:
+                 # internal deps (e.g. gongbang → core) resolve through dist
 pnpm test        # vitest unit tests
 ```
 

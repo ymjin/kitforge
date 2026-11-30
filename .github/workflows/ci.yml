@@ -24,6 +24,8 @@ jobs:
       # --ignore-scripts skips lifecycle scripts (and pnpm's build-approval gate);
       # esbuild/sharp work via their prebuilt platform packages without them.
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm typecheck
+      # Build first: packages import sibling packages through their published
+      # entry points (dist), and pnpm -r builds in dependency order.
       - run: pnpm build
+      - run: pnpm typecheck
       - run: pnpm test
