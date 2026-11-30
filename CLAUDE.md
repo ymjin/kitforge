@@ -53,6 +53,15 @@ pnpm test        # vitest unit tests
 - **Verify with the real build / `tsc -p tsconfig.json`** — ad-hoc `tsc` with
   hand-passed flags has missed real bugs (e.g. missing `override`, Node-vs-DOM
   `FormData`).
+- **Discriminating checks.** A compatibility or type check must also prove it
+  can fail: add a `@ts-expect-error` / wrong-input case next to the passing one.
+- **Extracting code from an app.** When a package replaces logic an app already
+  has, compare the app's current function and the kit (or its shim) on the same
+  inputs — edge times, empty/invalid values, random cases — before shipping.
+  Run that comparison **outside this repo** (this repo is public): don't copy
+  app code, app names, paths or env names into code, tests, changesets, commit
+  messages or PR bodies here. Keep app-specific options possible (patterns,
+  `customize`, `isDead`-style hooks) so apps can keep their current behavior.
 
 ## Release (Changesets)
 
