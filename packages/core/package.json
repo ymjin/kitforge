@@ -1,6 +1,6 @@
 {
   "name": "@ymjin/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Platform-neutral utilities for kitforge services — KST date formatting, number/won formatting, rate limiting with pluggable stores, and IDs. No Node or DOM-only APIs, so it runs on Node, browsers, edge, and React Native (Hermes).",
   "license": "MIT",
   "type": "module",
