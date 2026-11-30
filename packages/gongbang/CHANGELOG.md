@@ -1,5 +1,16 @@
 # @ymjin/gongbang
 
+## 0.2.0
+
+### Minor Changes
+
+- cc7143c: agent: `createGongbang({ messages })` sets the response wording per error code — for guard errors (401 · 403 · 429 · 503), `mapError` results without a message, and 500. Messages a handler passes to `GongbangError` are kept. Defaults are unchanged.
+
+### Patch Changes
+
+- Updated dependencies [cc7143c]
+  - @ymjin/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
