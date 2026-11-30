@@ -26,6 +26,12 @@ export interface MapProps {
   maxZoom?: number;
   /** Called once the underlying map is created. */
   onReady?: (controller: MapController) => void;
+  /**
+   * Called when the SDK fails to load or the map can't be created (bad key,
+   * blocked script, offline). Without it the failure is only logged. Use it to
+   * show your own error state — the map area stays empty.
+   */
+  onError?: (error: unknown) => void;
   onClick?: (point: LatLng) => void;
   onZoomChange?: (zoom: number) => void;
   onCenterChange?: (center: LatLng) => void;
@@ -57,6 +63,7 @@ export function Map({
   minZoom,
   maxZoom,
   onReady,
+  onError,
   onClick,
   onZoomChange,
   onCenterChange,
@@ -73,9 +80,16 @@ export function Map({
     let active = true;
     let ctrl: MapController | undefined;
     void (async () => {
-      await provider.load();
-      if (!active || !targetRef.current) return;
-      ctrl = provider.createMap(targetRef.current, { center, zoom, minZoom, maxZoom });
+      try {
+        await provider.load();
+        if (!active || !targetRef.current) return;
+        ctrl = provider.createMap(targetRef.current, { center, zoom, minZoom, maxZoom });
+      } catch (error) {
+        if (!active) return;
+        if (onError) onError(error);
+        else console.error(error);
+        return;
+      }
       if (!active) {
         ctrl.destroy();
         return;
