@@ -1,6 +1,6 @@
 {
   "name": "@ymjin/gongbang",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Admin-console integration contract for kitforge services — key-scoped management API (agent), standard endpoints, AWS Lambda adapter, typed console client, and a contract test.",
   "license": "MIT",
   "type": "module",
