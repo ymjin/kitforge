@@ -82,6 +82,36 @@ function MyMap() {
 Switch to Naver: `const naver = NaverMaps({ ncpKeyId }); <Map provider={naver} … />` —
 everything else stays the same.
 
+### Loading, errors and provider-only options
+
+`<Map>` renders nothing until the SDK is ready. Show your own loading and error
+states with `onReady` and `onError` (the map has no built-in UI):
+
+```tsx
+const naver = NaverMaps({ ncpKeyId, submodules: ["geocoder"] }); // create once, outside render
+const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+<Map
+  provider={naver}
+  center={center}
+  zoom={16}
+  onReady={(ctrl) => {
+    // provider-only options go through `native`
+    (ctrl.native as naver.maps.Map).setOptions({ scaleControl: false, mapDataControl: false });
+    setState("ready");
+  }}
+  onError={() => setState("error")} // script blocked, bad key, offline
+/>
+```
+
+`onError` fires when the SDK script fails to load or the map can't be created.
+Without it the error is logged with `console.error`.
+
+Features outside the shared API — for example Naver's geocoder
+(`submodules: ["geocoder"]`) — use the SDK directly after `await provider.load()`.
+`load()` is deduped, so calling it before rendering `<Map>` doesn't load the
+script twice.
+
 ## Scope
 
 v1 covers basic map, markers, polygons, polylines, map events, and
