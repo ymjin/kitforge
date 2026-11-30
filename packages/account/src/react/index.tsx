@@ -21,7 +21,10 @@ export interface LegalDocumentProps {
   /** 버전 · 시행일 줄을 숨긴다 */
   hideMeta?: boolean;
   className?: string;
-  classNames?: Partial<Record<"notice" | "meta" | "section" | "title" | "paragraph" | "list" | "todo", string>>;
+  /** `effectiveTodo`는 시행일 줄 안의 「확인 필요」 — 없으면 `todo`를 쓴다. */
+  classNames?: Partial<Record<"notice" | "meta" | "section" | "title" | "paragraph" | "list" | "todo" | "effectiveTodo", string>>;
+  /** 각 `section`에 `id`(조 번호 링크용)를 붙인다. 기본 true */
+  sectionIds?: boolean;
   /** 최상위 `data-testid` */
   testId?: string;
   /** 안내(`notice`)의 `data-testid`. 기본 `legal-notice` */
@@ -45,7 +48,7 @@ function Block({ b, labels, classNames }: { b: LegalBlock; labels: LegalDocument
   );
 }
 
-export function LegalDocument({ doc, labels: l, notice, hideMeta, className, classNames, testId, noticeTestId = "legal-notice" }: LegalDocumentProps) {
+export function LegalDocument({ doc, labels: l, notice, hideMeta, className, classNames, sectionIds = true, testId, noticeTestId = "legal-notice" }: LegalDocumentProps) {
   const labels: LegalDocumentLabels = { todo: "확인 필요:", effective: "시행일", ...l };
   return (
     <article className={className} data-testid={testId}>
@@ -57,11 +60,11 @@ export function LegalDocument({ doc, labels: l, notice, hideMeta, className, cla
       {hideMeta ? null : (
         <p className={classNames?.meta}>
           {doc.version} · {labels.effective}{" "}
-          {typeof doc.effectiveDate === "string" ? doc.effectiveDate : <span className={classNames?.todo}>{labels.todo} {doc.effectiveDate.todo}</span>}
+          {typeof doc.effectiveDate === "string" ? doc.effectiveDate : <span className={classNames?.effectiveTodo ?? classNames?.todo}>{labels.todo} {doc.effectiveDate.todo}</span>}
         </p>
       )}
       {doc.sections.map((s) => (
-        <section key={s.id} id={s.id} className={classNames?.section} data-testid="legal-section">
+        <section key={s.id} id={sectionIds ? s.id : undefined} className={classNames?.section} data-testid="legal-section">
           <h2 className={classNames?.title}>{s.title}</h2>
           {s.blocks.map((b, i) => (
             <Block key={i} b={b} labels={labels} classNames={classNames} />

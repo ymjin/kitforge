@@ -11,6 +11,18 @@ import type { LegalDoc } from "../legal/index.js";
 const DOC: LegalDoc = { version: "v1", effectiveDate: { todo: "날짜" }, sections: [{ id: "a", title: "제1조", blocks: ["본문", { list: ["x"] }, { todo: "연락처" }] }] };
 
 describe("LegalDocument", () => {
+  it("effectiveTodo styles the date todo apart from block todos; sectionIds can be turned off", () => {
+    const html = renderToStaticMarkup(<LegalDocument doc={DOC} classNames={{ todo: "box", effectiveTodo: "ink" }} sectionIds={false} />);
+    expect(html).toContain('<span class="ink">확인 필요: 날짜</span>');
+    expect(html).toContain('<p class="box" data-testid="legal-todo">');
+    expect(html).toContain('<section data-testid="legal-section">');
+    expect(html).not.toContain('class="box">확인 필요: 날짜');
+    // 기본: effectiveTodo가 없으면 todo, section id 있음
+    const def = renderToStaticMarkup(<LegalDocument doc={DOC} classNames={{ todo: "box" }} />);
+    expect(def).toContain('<span class="box">확인 필요: 날짜</span>');
+    expect(def).toContain('<section id="a"');
+  });
+
   it("renders sections, lists and todo blocks", () => {
     const html = renderToStaticMarkup(<LegalDocument doc={DOC} testId="screen-TERMS" notice="초안입니다" classNames={{ todo: "todo" }} />);
     expect(html).toContain('data-testid="screen-TERMS"');

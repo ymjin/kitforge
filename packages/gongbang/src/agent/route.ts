@@ -25,6 +25,11 @@ export interface GongbangOptions extends AuthorizeOptions {
   limits?: Partial<Record<GongbangScope, RateLimit>>;
   /** 서비스 자체 오류 클래스를 응답으로 바꾼다. `undefined`를 돌려주면 500. */
   mapError?: (err: unknown) => { code: GongbangErrorCode; message?: string } | undefined;
+  /**
+   * 오류 코드별 응답 문구. 가드가 만드는 오류(401 · 403 · 429 · 503), 문구 없는 `mapError` 결과, 500에 쓴다.
+   * 핸들러가 직접 던진 `GongbangError`의 문구는 그대로 둔다. 공방은 `code`로 판정하므로 문구는 사람용이다.
+   */
+  messages?: Partial<Record<GongbangErrorCode, string>>;
   /** 예상 못 한 오류 로그 태그. 기본 `"route"`. */
   tag?: string;
 }
@@ -46,24 +51,29 @@ export function createGongbang(options: GongbangOptions = {}): Gongbang {
   const limiter = options.limiter === false ? null : options.limiter ?? createRateLimiter({ store: memoryStore() });
   const limits = { ...DEFAULT_LIMITS, ...options.limits };
 
+  const error = (code: GongbangErrorCode, message?: string, headers?: Record<string, string>) =>
+    fail(new GongbangError(code, message ?? options.messages?.[code], headers));
+
   const toResponse = (err: unknown): Response => {
     if (err instanceof GongbangError) return fail(err);
     const mapped = options.mapError?.(err);
-    if (mapped) return fail(new GongbangError(mapped.code, mapped.message));
-    return serverError(options.tag ?? "route", err);
+    if (mapped) return error(mapped.code, mapped.message);
+    if (!options.messages?.INTERNAL) return serverError(options.tag ?? "route", err);
+    serverError(options.tag ?? "route", err); // 로그
+    return error("INTERNAL");
   };
 
   const guard = async (req: Request, scope: GongbangScope): Promise<Response | null> => {
     const auth = gongbangAuthorized(req.headers.get("authorization"), keysOf(), scope, options);
     if (auth === "unconfigured") {
       console.warn(`[gongbang] ${scope} 키가 서버에 없거나 ${GONGBANG_KEY_MIN}자 미만 — 요청 거부`);
-      return fail(new GongbangError("NOT_CONFIGURED"));
+      return error("NOT_CONFIGURED");
     }
-    if (auth === "forbidden") return fail(new GongbangError("FORBIDDEN"));
-    if (auth === "unauthenticated") return fail(new GongbangError("UNAUTHENTICATED"));
+    if (auth === "forbidden") return error("FORBIDDEN");
+    if (auth === "unauthenticated") return error("UNAUTHENTICATED");
     if (limiter) {
       const v = await limiter.check(limits[scope], ACTOR);
-      if (!v.allowed) return fail(new GongbangError("RATE_LIMITED", undefined, { "Retry-After": String(v.retryAfter) }));
+      if (!v.allowed) return error("RATE_LIMITED", undefined, { "Retry-After": String(v.retryAfter) });
     }
     return null;
   };

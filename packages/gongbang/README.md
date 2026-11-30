@@ -46,6 +46,8 @@ export const gongbang = createGongbang({
   writeCanRead: false,
   limiter: createRateLimiter({ store: firestoreRateStore(db), hashKeys: true }),
   mapError: (e) => (e instanceof AppError ? { code: e.code, message: e.userMessage } : undefined),
+  // 선택: 코드별 응답 문구(가드의 401 · 403 · 429 · 503, 문구 없는 mapError 결과, 500). 공방은 code로 판정한다.
+  messages: { UNAUTHENTICATED: "인증이 필요합니다." },
 });
 
 export const POST = (req: Request) =>

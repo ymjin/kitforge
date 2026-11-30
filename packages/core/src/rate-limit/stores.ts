@@ -23,6 +23,11 @@ export interface FirestoreLike {
 export interface FirestoreRateStoreOptions {
   /** 컬렉션 이름. 기본 `rate_limits` */
   collection?: string;
+  /**
+   * 한도에서 멈춘다 — 창 안에서 이미 `max`회를 센 키는 문서를 쓰지 않고 거절한다.
+   * 막힌 요청마다 쓰기 1회가 줄고, 저장된 `count`가 `max`를 넘지 않는다. 판정은 같다. 기본 false.
+   */
+  stopAtLimit?: boolean;
 }
 
 /**
@@ -33,12 +38,13 @@ export interface FirestoreRateStoreOptions {
 export function firestoreRateStore(db: FirestoreLike, options: FirestoreRateStoreOptions = {}): RateStore {
   const col = options.collection ?? "rate_limits";
   return {
-    increment(key, windowMs, now) {
+    increment(key, windowMs, now, max) {
       const ref = db.collection(col).doc(key);
       return db.runTransaction(async (tx: { get(r: unknown): Promise<{ data(): unknown }>; set(r: unknown, d: unknown): unknown }) => {
         const d = (await tx.get(ref)).data() as { count?: number; window_start?: number } | undefined;
         const prev = d && typeof d.count === "number" && typeof d.window_start === "number" ? { count: d.count, windowStart: d.window_start } : undefined;
         const w = nextWindow(prev, windowMs, now);
+        if (options.stopAtLimit && max !== undefined && prev && w.windowStart === prev.windowStart && prev.count >= max) return w;
         tx.set(ref, { count: w.count, window_start: w.windowStart, expire_at: new Date(w.windowStart + windowMs) });
         return w;
       });
