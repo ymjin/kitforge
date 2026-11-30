@@ -2,7 +2,7 @@
   "name": "kitforge",
   "version": "0.0.0",
   "private": true,
-  "description": "Personal reusable kit — design tokens, UI widgets, and auth wrappers.",
+  "description": "Personal reusable kit — shared logic for web and React Native apps (auth, dates, rate limits, push, storage, maps).",
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",

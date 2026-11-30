@@ -23,12 +23,14 @@ React Native (Expo) apps.
 Each package's README (also shown on its npm page) has full setup and usage.
 Release history is in each package's `CHANGELOG.md`.
 
-### Frozen: `@ymjin/tokens`, `@ymjin/ui`, `@ymjin/ui-native`
+### Removed: `@ymjin/tokens`, `@ymjin/ui`, `@ymjin/ui-native`
 
-These design packages get no new features and will be removed from this repo
+These design packages were removed from this repo
 ([ADR-0004](docs/decisions/0004-logic-only.md)). Published versions stay on npm,
 so a pinned app keeps working. To change those components, copy their source
-into your app and own it there. Don't add them to a new app.
+into your app from the last release tag (`@ymjin/tokens@0.1.0`,
+`@ymjin/ui@0.1.0`, `@ymjin/ui-native@0.2.0`) and own it there. Don't add them
+to a new app.
 
 ## Which package do I need?
 
