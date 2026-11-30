@@ -38,6 +38,9 @@ import { LegalDocument } from "@ymjin/account/react";
 <LegalDocument doc={TERMS} notice="초안입니다" classNames={{ title: "font-bold", todo: "text-accent" }} testId="screen-TERMS" />
 ```
 
+- `classNames.effectiveTodo`: 시행일 줄 안의 「확인 필요」만 따로 꾸밉니다(없으면 `todo`를 씁니다).
+- `sectionIds={false}`: `section`에 `id`를 붙이지 않습니다(기본은 붙임 — 조 번호 링크용).
+
 ## consent: 동의 게이트
 
 ```tsx

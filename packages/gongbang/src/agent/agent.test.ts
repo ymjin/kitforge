@@ -5,6 +5,7 @@ import {
   createGongbang,
   createGongbangEndpoints,
   fail,
+  DEFAULT_MESSAGES,
   GongbangError,
   gongbangAuthorized,
   gongbangKeysFromEnv,
@@ -151,6 +152,27 @@ describe("createGongbang().route", () => {
     const g = createGongbang({ keys: KEYS, limits: { read: { name: "r2", max: 1, windowMs: 60_000 } } });
     for (let i = 0; i < 5; i++) await g.route(req("x".repeat(40)), "read", () => 1);
     expect((await g.route(req(R), "read", () => 1)).status).toBe(200);
+  });
+
+  it("messages: replaces guard, mapped and 500 wording but not thrown GongbangError wording", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const messages = { UNAUTHENTICATED: "a", FORBIDDEN: "b", RATE_LIMITED: "c", NOT_CONFIGURED: "d", NOT_FOUND: "e", INTERNAL: "f", CONFLICT: "g" };
+    const limiter = createRateLimiter({ store: memoryStore() });
+    const g = createGongbang({ keys: KEYS, limiter, limits: { read: { name: "m", max: 1, windowMs: 60_000 } }, messages, mapError: () => ({ code: "NOT_FOUND" as const }) });
+    const msg = async (res: Response) => [res.status, (await body(res)).message];
+    expect(await msg(await g.route(req(), "read", () => 1))).toEqual([401, "a"]);
+    expect(await msg(await g.route(req(W), "read", () => 1))).toEqual([403, "b"]);
+    expect(await msg(await g.route(req(R), "read", () => { throw new Error("x"); }))).toEqual([404, "e"]);
+    expect(await msg(await g.route(req(R), "read", () => 1))).toEqual([429, "c"]);
+    expect(await msg(await g.route(req(W), "write", () => { throw new GongbangError("CONFLICT"); }))).toEqual([409, DEFAULT_MESSAGES.CONFLICT]);
+    const nc = createGongbang({ keys: { read: [], write: [] }, limiter: false, messages });
+    expect(await msg(await nc.route(req(R), "read", () => 1))).toEqual([503, "d"]);
+    const internal = createGongbang({ keys: KEYS, limiter: false, messages });
+    expect(await msg(await internal.route(req(R), "read", () => { throw new Error("secret"); }))).toEqual([500, "f"]);
+    expect(err).toHaveBeenCalled();
+    // 옵션이 없으면 기본 문구
+    expect((await body(await gb().route(req(), "read", () => 1))).message).toBe(DEFAULT_MESSAGES.UNAUTHENTICATED);
   });
 
   it("reads keys lazily from a function", async () => {

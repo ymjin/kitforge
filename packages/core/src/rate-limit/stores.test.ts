@@ -89,6 +89,38 @@ describe("firestoreRateStore", () => {
     expect(await firestoreRateStore(db).increment("k", 60_000, 1_000)).toEqual({ count: 5, windowStart: 500 });
   });
 
+  it("stopAtLimit: stops writing once the window is full, same verdicts", async () => {
+    const run = async (stopAtLimit: boolean) => {
+      const db = fakeFirestore();
+      let writes = 0;
+      const set = db.docs.set.bind(db.docs);
+      db.docs.set = (k, v) => (writes++, set(k, v));
+      let t = 0;
+      const rl = createRateLimiter({ store: firestoreRateStore(db, { stopAtLimit }), now: () => t });
+      const verdicts = [];
+      for (let i = 0; i < 6; i++) verdicts.push(await rl.check(LIMIT, "ip"));
+      t = 60_000; // 새 창
+      verdicts.push(await rl.check(LIMIT, "ip"));
+      return { verdicts, writes, doc: [...db.docs.values()][0] };
+    };
+    const off = await run(false);
+    const on = await run(true);
+    expect(on.verdicts).toEqual(off.verdicts);
+    expect(off.writes).toBe(7);
+    expect(on.writes).toBe(4); // 3회 허용 + 새 창 1회
+    expect(on.doc).toMatchObject({ count: 1, window_start: 60_000 });
+  });
+
+  it("stopAtLimit: keeps the stored count at max and ignores calls without max", async () => {
+    const db = fakeFirestore();
+    const s = firestoreRateStore(db, { stopAtLimit: true });
+    for (let i = 0; i < 3; i++) await s.increment("k", 60_000, 1_000, 3);
+    expect(await s.increment("k", 60_000, 2_000, 3)).toEqual({ count: 4, windowStart: 1_000 });
+    expect(db.docs.get("rate_limits/k")).toMatchObject({ count: 3 });
+    expect(await s.increment("k", 60_000, 2_000)).toEqual({ count: 4, windowStart: 1_000 });
+    expect(db.docs.get("rate_limits/k")).toMatchObject({ count: 4 });
+  });
+
   it("uses a custom collection", async () => {
     const db = fakeFirestore();
     await firestoreRateStore(db, { collection: "limits" }).increment("k", 1000, 0);

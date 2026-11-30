@@ -31,8 +31,9 @@ export interface RateStore {
   /**
    * `key`의 카운트를 1 올린다. 창(`windowMs`)이 지났으면 새 창으로 시작한다(`count: 1, windowStart: now`).
    * **원자적이어야 한다**(여러 인스턴스가 같은 키를 동시에 올려도 빠지지 않게).
+   * `max`는 리미터가 넘기는 그 한도의 허용 횟수 — 이미 한도를 넘은 창이면 쓰지 않고 넘은 값만 돌려주는 저장소가 쓴다(선택).
    */
-  increment(key: string, windowMs: number, now: number): Promise<RateWindow> | RateWindow;
+  increment(key: string, windowMs: number, now: number, max?: number): Promise<RateWindow> | RateWindow;
 }
 
 export interface RateLimiterOptions {
@@ -66,7 +67,7 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
       const raw = rateKey(limit, subject);
       const key = options.hashKeys ? await sha256Hex(raw) : raw;
       const t = now();
-      const w = await options.store.increment(key, limit.windowMs, t);
+      const w = await options.store.increment(key, limit.windowMs, t, limit.max);
       if (w.count > limit.max) {
         return { allowed: false, retryAfter: Math.max(1, Math.ceil((w.windowStart + limit.windowMs - t) / 1000)) };
       }
