@@ -10,6 +10,7 @@ packages/
   core        platform-neutral utils: KST date, number/won, rate limit, id (no Node/Intl)
   gongbang    admin-console management API contract: agent guard/endpoints, lambda, client, contract test
   push        Web Push + FCM delivery (injected web-push/firebase-admin), browser subscribe, Capacitor FCM
+  account     legal doc model/renderer, consent gate, withdrawal grace state machine, notice dismissal
   tokens      design tokens → TS, CSS vars, Tailwind preset (single source)
   ui          web components (React Aria + tokens)
   ui-native   RN components (NativeWind + tokens)
