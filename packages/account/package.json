@@ -1,0 +1,45 @@
+{
+  "name": "@ymjin/account",
+  "version": "0.0.0",
+  "description": "Account flows above any auth provider — legal document model and renderer, consent gate, withdrawal grace period state machine, and notice dismissal.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" },
+    "./legal": { "types": "./dist/legal/index.d.ts", "import": "./dist/legal/index.js", "require": "./dist/legal/index.cjs" },
+    "./consent": { "types": "./dist/consent/index.d.ts", "import": "./dist/consent/index.js", "require": "./dist/consent/index.cjs" },
+    "./withdrawal": { "types": "./dist/withdrawal/index.d.ts", "import": "./dist/withdrawal/index.js", "require": "./dist/withdrawal/index.cjs" },
+    "./notice": { "types": "./dist/notice/index.d.ts", "import": "./dist/notice/index.js", "require": "./dist/notice/index.cjs" },
+    "./react": { "types": "./dist/react/index.d.ts", "import": "./dist/react/index.js", "require": "./dist/react/index.cjs" }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
