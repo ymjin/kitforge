@@ -1,9 +1,11 @@
 # kitforge
 
 A personal, reusable toolkit: a monorepo of independently published
-`@ymjin/*` packages. A project installs only the parts it needs, and every
-package shares **one source of truth** for design (the tokens). Every package
-works on the web. Most also run in React Native (Expo) apps.
+`@ymjin/*` packages. A project installs only the parts it needs. kitforge holds
+**logic, not look**: each app keeps its own design, and the kit covers the
+rules apps would otherwise re-implement (dates, formatting, rate limits, push,
+login, consent, storage). Every package works on the web. Most also run in
+React Native (Expo) apps.
 
 ## Packages
 
@@ -14,15 +16,19 @@ works on the web. Most also run in React Native (Expo) apps.
 | [`@ymjin/push`](packages/push) | [![npm](https://img.shields.io/npm/v/@ymjin/push)](https://www.npmjs.com/package/@ymjin/push) | Web Push + FCM delivery with injected storage, browser subscription, Capacitor FCM | ✅ | ✅ `/capacitor` |
 | [`@ymjin/gongbang`](packages/gongbang) | [![npm](https://img.shields.io/npm/v/@ymjin/gongbang)](https://www.npmjs.com/package/@ymjin/gongbang) | Admin-console management API: key-scoped guard, standard endpoints, Lambda adapter, console client, contract test | ✅ | — |
 | [`@ymjin/auth`](packages/auth) | [![npm](https://img.shields.io/npm/v/@ymjin/auth)](https://www.npmjs.com/package/@ymjin/auth) | Social login (Google · Kakao · Naver · Apple · Naver Works) + node/next/react/native/vercel adapters | ✅ | ✅ `/native` |
-| [`@ymjin/tokens`](packages/tokens) | [![npm](https://img.shields.io/npm/v/@ymjin/tokens)](https://www.npmjs.com/package/@ymjin/tokens) | Design tokens → TS, CSS vars, Tailwind preset | ✅ | ✅ (JS values + preset) |
-| [`@ymjin/ui`](packages/ui) | [![npm](https://img.shields.io/npm/v/@ymjin/ui)](https://www.npmjs.com/package/@ymjin/ui) | 31 accessible React components (React Aria + tokens) | ✅ | — |
-| [`@ymjin/ui-native`](packages/ui-native) | [![npm](https://img.shields.io/npm/v/@ymjin/ui-native)](https://www.npmjs.com/package/@ymjin/ui-native) | 13 React Native components (NativeWind + tokens) | — | ✅ |
 | [`@ymjin/storage`](packages/storage) | [![npm](https://img.shields.io/npm/v/@ymjin/storage)](https://www.npmjs.com/package/@ymjin/storage) | Object storage over GCS · S3 · Naver · Supabase · local | ✅ | ✅ |
 | [`@ymjin/maps`](packages/maps) | [![npm](https://img.shields.io/npm/v/@ymjin/maps)](https://www.npmjs.com/package/@ymjin/maps) | One map API over Google + Naver (web) / Google + Apple (native) | ✅ | ✅ `/native` |
 | [`@ymjin/naver-works`](packages/naver-works) | [![npm](https://img.shields.io/npm/v/@ymjin/naver-works)](https://www.npmjs.com/package/@ymjin/naver-works) | Naver Works (LINE WORKS) OAuth token management + Drive API | ✅ (Node) | — |
 
 Each package's README (also shown on its npm page) has full setup and usage.
 Release history is in each package's `CHANGELOG.md`.
+
+### Frozen: `@ymjin/tokens`, `@ymjin/ui`, `@ymjin/ui-native`
+
+These design packages get no new features and will be removed from this repo
+([ADR-0004](docs/decisions/0004-logic-only.md)). Published versions stay on npm,
+so a pinned app keeps working. To change those components, copy their source
+into your app and own it there. Don't add them to a new app.
 
 ## Which package do I need?
 
@@ -46,14 +52,15 @@ Before you write it yourself, check this table.
 | Expose a management API to the admin console | gongbang | `@ymjin/gongbang/agent` (`/lambda` on API Gateway) |
 | Call services' management APIs from the admin console | gongbang | `@ymjin/gongbang/client` |
 | Social login | auth | see [auth README](packages/auth) |
-| Shared colors, spacing and type | tokens | `@ymjin/tokens` (+ `/css`, `/tailwind`) |
-| Accessible web components | ui | `@ymjin/ui` |
-| React Native components | ui-native | `@ymjin/ui-native` (+ `/slider`, `/date-picker`) |
 | File upload / download across cloud storages | storage | `@ymjin/storage` |
 | One map component for several providers | maps | `@ymjin/maps` |
 
 ### Design rules you can rely on
 
+- **No look.** Nothing here sets colors, fonts or layout. React pieces
+  (`account/react`, `auth/react`, `maps`) render plain elements and take all
+  styling from you (`className`, `classNames`, `style`). Screens and components
+  with a look stay in your app.
 - **No secrets in the library.** Keys come from your env and are passed in.
 - **No storage lock-in.** Packages that persist anything take an adapter or plain functions (`RateStore`, `PushDeps`, `KeyValueStore`, `TokenAdapter`). For Firestore and Postgres, ready-made adapters are included where it helps.
 - **SDKs are passed in, not bundled.** `web-push`, `firebase-admin`, cloud SDKs and RN libraries are peers or structural types. Use the version you already have.
@@ -67,16 +74,10 @@ npm i @ymjin/account                               # legal · consent · withdra
 npm i @ymjin/push                                  # Web Push · FCM
 npm i @ymjin/gongbang                              # admin-console management API
 npm i @ymjin/auth                                  # social login
-npm i @ymjin/tokens                                # design tokens
-npm i @ymjin/tokens @ymjin/ui                      # web components
-npm i @ymjin/tokens @ymjin/ui-native nativewind    # React Native components
 npm i @ymjin/storage                               # object storage
 npm i @ymjin/maps                                  # maps
 npm i @ymjin/naver-works                           # Naver Works token + Drive (Node)
 ```
-
-Tokens are the shared foundation: the same values feed CSS variables (web) and
-the NativeWind preset (native), so `bg-primary-500` is identical everywhere.
 
 ## Adopting in an existing app
 
@@ -99,11 +100,11 @@ If your app already has its own version of something here, replace it with
    diff the results. Most kit functions take options or patterns that reproduce
    your current behavior. Where you choose the kit's default instead, note the
    change.
-3. **Keep app-specific rules in the app.** Domain helpers, wording and storage
-   stay where they are. The kit only takes over the generic part.
+3. **Keep app-specific rules in the app.** Domain helpers, wording, storage
+   and every screen stay where they are. The kit only takes over the generic
+   logic.
 4. **Read the CHANGELOG before upgrading.** Breaking changes are called out
-   there (for example, `ui-native` 0.2.0 moved `Slider` and `DatePicker` to
-   subpaths).
+   there.
 
 ## Develop
 
