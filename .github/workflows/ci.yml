@@ -6,9 +6,20 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Skip the Version Packages PR (changesets bot). It only touches these files,
+    # and runs on a github-actions[bot] PR are held for approval, then fail when
+    # the PR is merged — a failure email every release. The same tree is built and
+    # tested again by the main push CI and by the release workflow before publish.
+    # A PR is skipped only when *every* changed file matches below.
+    paths-ignore:
+      - ".changeset/**"
+      - "packages/*/CHANGELOG.md"
+      - "packages/*/package.json"
 
 jobs:
   verify:
+    # Belt and braces: if a Version PR ever touches other files, don't run it here.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'changeset-release/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
