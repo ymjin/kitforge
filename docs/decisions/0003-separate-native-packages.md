@@ -1,6 +1,6 @@
 # 0003 — Web and native ship separate implementations, sharing tokens + API/data
 
-- **Status**: accepted
+- **Status**: partly superseded by ADR-0004 (2026-11-30) — the UI part (shared tokens, `ui` / `ui-native`) no longer applies; auth and maps still follow it
 - **Date**: 2026-06-11
 
 ## Context

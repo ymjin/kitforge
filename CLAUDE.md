@@ -1,7 +1,9 @@
 # CLAUDE.md — kitforge conventions
 
 A monorepo of independently published `@ymjin/*` libraries (web + React
-Native). This file is the working guide; see `docs/decisions/` for the "why".
+Native). **Logic, not look** (ADR-0004): nothing here ships colors, fonts,
+layout or styled components. This file is the working guide; see
+`docs/decisions/` for the "why".
 
 ## Layout
 
@@ -11,9 +13,7 @@ packages/
   gongbang    admin-console management API contract: agent guard/endpoints, lambda, client, contract test
   push        Web Push + FCM delivery (injected web-push/firebase-admin), browser subscribe, Capacitor FCM
   account     legal doc model/renderer, consent gate, withdrawal grace state machine, notice dismissal
-  tokens      design tokens → TS, CSS vars, Tailwind preset (single source)
-  ui          web components (React Aria + tokens)
-  ui-native   RN components (NativeWind + tokens)
+  tokens · ui · ui-native   FROZEN (ADR-0004): no new work, to be removed
   auth        social login (Google/Kakao/Naver/Apple/NaverWorks) + node/next/react/native/vercel adapters
   storage     object storage (GCS/S3/Naver/Supabase/local)
   maps        Google+Naver (web) / Google+Apple (native)
@@ -34,8 +34,12 @@ pnpm test        # vitest unit tests
 
 - **Build**: tsup, `external` all peers (react, next, react-native, expo-\*,
   cloud SDKs). Never bundle peers. `sideEffects: false` (except ui's CSS).
-- **Tokens are the only shared styling source** (ADR-0002). UI impls differ per
-  platform but share the `variant`/`size` prop API (ADR-0003).
+- **No look** (ADR-0004). Don't add tokens, themes, default classes, styled
+  components or screen patterns. A React/RN piece belongs here only if it has
+  real behavior and takes all styling from the app (`className`/`classNames`/
+  `style`, render props). If it needs a look to be useful, it stays in the app.
+- **Frozen packages**: `tokens`, `ui`, `ui-native` take no features or
+  refactors. Only a security fix, if ever needed.
 - **Secrets are never in the library** — consumers inject keys from their env.
 - **Web vs native**: share *data* (types, provider configs, profile mappers),
   separate *flow*. Avoid "same API, different data".
@@ -49,7 +53,7 @@ pnpm test        # vitest unit tests
 - Unit tests live next to source as `*.test.ts`, run by vitest (node env;
   `// @vitest-environment jsdom` per file for DOM/component tests).
 - Pure logic is unit-tested directly. React/SDK integration is verified with
-  mocks; NativeWind/RN rendering must be confirmed on a real EAS build.
+  mocks.
 - **Verify with the real build / `tsc -p tsconfig.json`** — ad-hoc `tsc` with
   hand-passed flags has missed real bugs (e.g. missing `override`, Node-vs-DOM
   `FormData`).
@@ -71,5 +75,4 @@ pnpm changeset version    # bump versions + write CHANGELOG.md
 npm login && pnpm changeset publish   # publish (needs npm auth — human step)
 ```
 
-`workspace:*` internal deps are rewritten to real versions on publish. ui /
-ui-native depend on tokens as a peer; keep their first-release version aligned.
+`workspace:*` internal deps are rewritten to real versions on publish.

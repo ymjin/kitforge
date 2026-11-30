@@ -1,6 +1,6 @@
 # 0002 — Design tokens as the single source of truth
 
-- **Status**: accepted
+- **Status**: superseded by ADR-0004 (2026-11-30)
 - **Date**: 2026-06-11
 
 ## Context
