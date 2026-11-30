@@ -27,7 +27,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist .turbo"
+    "clean": "rm -rf dist"
   },
   "peerDependencies": {
     "@aws-sdk/client-s3": ">=3.0.0",

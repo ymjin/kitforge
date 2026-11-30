@@ -42,7 +42,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist .turbo"
+    "clean": "rm -rf dist"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",
