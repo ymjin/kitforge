@@ -11,6 +11,11 @@ import type { LegalDoc } from "../legal/index.js";
 const DOC: LegalDoc = { version: "v1", effectiveDate: { todo: "날짜" }, sections: [{ id: "a", title: "제1조", blocks: ["본문", { list: ["x"] }, { todo: "연락처" }] }] };
 
 describe("LegalDocument", () => {
+  it("noticeAs wraps the notice in a p instead of the default div", () => {
+    expect(renderToStaticMarkup(<LegalDocument doc={DOC} notice="초안" noticeAs="p" classNames={{ notice: "n" }} />)).toContain('<p class="n" data-testid="legal-notice">초안</p>');
+    expect(renderToStaticMarkup(<LegalDocument doc={DOC} notice="초안" classNames={{ notice: "n" }} />)).toContain('<div class="n" data-testid="legal-notice">초안</div>');
+  });
+
   it("effectiveTodo styles the date todo apart from block todos; sectionIds can be turned off", () => {
     const html = renderToStaticMarkup(<LegalDocument doc={DOC} classNames={{ todo: "box", effectiveTodo: "ink" }} sectionIds={false} />);
     expect(html).toContain('<span class="ink">확인 필요: 날짜</span>');

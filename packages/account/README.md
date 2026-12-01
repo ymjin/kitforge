@@ -39,6 +39,7 @@ import { LegalDocument } from "@ymjin/account/react";
 ```
 
 - `classNames.effectiveTodo`: 시행일 줄 안의 「확인 필요」만 따로 꾸밉니다(없으면 `todo`를 씁니다).
+- `noticeAs="p"`: 안내(`notice`)를 `div` 대신 `p`로 감쌉니다(기본 `div`).
 - `sectionIds={false}`: `section`에 `id`를 붙이지 않습니다(기본은 붙임 — 조 번호 링크용).
 
 ## consent: 동의 게이트
