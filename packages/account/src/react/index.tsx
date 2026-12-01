@@ -18,6 +18,8 @@ export interface LegalDocumentProps {
   labels?: Partial<LegalDocumentLabels>;
   /** 문서 위 안내(초안 표시 등) */
   notice?: ReactNode;
+  /** 안내를 감싸는 태그. 기본 `div` — 글 한 줄이면 `p` */
+  noticeAs?: "div" | "p";
   /** 버전 · 시행일 줄을 숨긴다 */
   hideMeta?: boolean;
   className?: string;
@@ -48,14 +50,14 @@ function Block({ b, labels, classNames }: { b: LegalBlock; labels: LegalDocument
   );
 }
 
-export function LegalDocument({ doc, labels: l, notice, hideMeta, className, classNames, sectionIds = true, testId, noticeTestId = "legal-notice" }: LegalDocumentProps) {
+export function LegalDocument({ doc, labels: l, notice, noticeAs: Notice = "div", hideMeta, className, classNames, sectionIds = true, testId, noticeTestId = "legal-notice" }: LegalDocumentProps) {
   const labels: LegalDocumentLabels = { todo: "확인 필요:", effective: "시행일", ...l };
   return (
     <article className={className} data-testid={testId}>
       {notice ? (
-        <div className={classNames?.notice} data-testid={noticeTestId}>
+        <Notice className={classNames?.notice} data-testid={noticeTestId}>
           {notice}
-        </div>
+        </Notice>
       ) : null}
       {hideMeta ? null : (
         <p className={classNames?.meta}>
