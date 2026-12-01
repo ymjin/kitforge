@@ -1,6 +1,6 @@
 {
   "name": "@ymjin/account",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Account flows above any auth provider — legal document model and renderer, consent gate, withdrawal grace period state machine, and notice dismissal.",
   "license": "MIT",
   "type": "module",
