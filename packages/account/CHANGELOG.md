@@ -1,5 +1,11 @@
 # @ymjin/account
 
+## 0.3.0
+
+### Minor Changes
+
+- dfd5e66: react: `LegalDocument` takes `noticeAs="p"` to wrap the notice in a `<p>` instead of the default `<div>`. Defaults are unchanged.
+
 ## 0.2.0
 
 ### Minor Changes
